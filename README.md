@@ -1,7 +1,8 @@
 # Victor A. Boli — Portfolio
 
-A React + Vite portfolio site: SQL project case studies, a Tableau dashboard
-spotlight, certifications, and contact info.
+A React + Vite portfolio site: a data-driven "Portfolio Analytics" hero,
+4 SQL project case studies, 3 certifications (with viewable certificate
+images), a full skills breakdown, and contact info.
 
 ## Run it locally
 
@@ -26,51 +27,59 @@ GitHub Pages, or any static host.
 ```
 package.json
 vite.config.js
-index.html
-public/
-  hero-bg.svg      ← abstract background graphic used behind the hero
-  favicon.svg
+index.html            ← GA4 tracking snippet lives here
 src/
-  main.jsx         ← React entry point
-  App.jsx          ← the whole site (all sections)
-  index.css        ← all styling
+  main.jsx            ← React entry point
+  App.jsx             ← the whole site (all sections)
+  index.css           ← all styling
+  analytics.js         ← trackEvent() helper used for click tracking
+public/
+  hero-bg.svg          ← background graphic behind the hero
+  favicon.svg
+  certificates/        ← your 3 certificate images (PNG)
 ```
 
-## Connecting your live Tableau dashboard
+## Tracking visits and clicks (who visited, who clicked what)
 
-Your uploaded workbook (`Online_retail_sales.twb`) is a Tableau *source
-file* — it only becomes a live, embeddable dashboard once it's published
-somewhere Tableau can serve it from (Tableau Public, since this is a
-portfolio site). Here's how:
+A static site has no server of its own, so "how many people visited"
+and "who clicked which project" can only be answered by a real
+analytics service — client-side counters that just live in the
+browser reset every time someone reloads the page, so they can't
+actually tell you this.
 
-1. Open the workbook in **Tableau Desktop** or **Tableau Public Desktop**
-   (free): https://public.tableau.com/app/discover
-2. If it isn't a proper dashboard yet, combine your 4 sheets onto a
-   **Dashboard** (Dashboard → New Dashboard), and arrange the views.
-3. Click **File → Save to Tableau Public As…** and sign in / create a free
-   Tableau Public account.
-4. Once published, open your profile on Tableau Public, open the viz, and
-   click **Share** to get the embed link — it looks like:
-   `https://public.tableau.com/views/YourWorkbook/YourDashboard`
-5. Open `src/App.jsx`, find this line near the top:
-   ```js
-   const TABLEAU_PUBLIC_EMBED_URL = "";
-   ```
-   and paste your URL in, adding the embed query params:
-   ```js
-   const TABLEAU_PUBLIC_EMBED_URL =
-     "https://public.tableau.com/views/YourWorkbook/YourDashboard?:embed=y&:showVizHome=no";
-   ```
-6. Save and reload — the Dashboard section will now show your live,
-   interactive Tableau viz instead of the placeholder.
+This build wires in **Google Analytics 4 (GA4)**, which is free:
+
+1. Create a property at https://analytics.google.com and grab your
+   **Measurement ID** (`G-XXXXXXXXXX`).
+2. Open `index.html` and replace both placeholder `G-XXXXXXXXXX`
+   values with your real ID.
+3. Deploy the site. From then on:
+   - **Reports → Realtime** shows who's on the site right now.
+   - **Reports → Engagement → Events** shows total visits (`page_view`),
+     plus custom events already wired up in `src/App.jsx`:
+     - `project_click` — fired when someone opens a project's GitHub
+       repo, with which project as a parameter
+     - `certificate_view` — fired when someone opens a certificate image
+     - `social_click` — fired on GitHub/LinkedIn clicks, with which one
+       and where on the page
+   - Click into any event and add the `project` (or `certificate`,
+     `platform`) parameter as a report dimension to see a breakdown
+     per project/certificate/link.
+
+If you'd rather not use Google, **Plausible** and **Simple Analytics**
+are privacy-focused paid alternatives with a similar drop-in script —
+swap the script tag in `index.html` and the `trackEvent` calls for
+their event-tracking API.
 
 ## Things to double-check before publishing
 
-- **Netflix & Pizza Sales GitHub links** — I used best-guess repo URLs
-  (`Netflix-SQL-Analysis`, `Pizza-Sales-SQL-Analysis`) since exact links
-  weren't provided for those two. Confirm they match your actual repos in
-  `src/App.jsx` under `sqlProjects`.
-- **Certification links** — currently set to `#`; add your Forage
-  verification links if you'd like them clickable.
-- **Resume** — there's no résumé button by request; contact is via the
-  "Get in touch" button and email/LinkedIn/GitHub in the footer.
+- **Netflix & Pizza Sales GitHub links** are now set to the URLs you
+  confirmed (`SQL_Netflix_project-`, `SQL_Pizza_sales`) — spot-check
+  them once more after you push, since GitHub 404s if a repo is private
+  or the name doesn't match exactly.
+- **Certificate images** — `public/certificates/*.png` were generated
+  from the PDFs you uploaded. If you re-issue or add certificates,
+  drop the new image in that folder and add an entry to the
+  `certifications` array in `src/App.jsx`.
+- **GA4 measurement ID** — tracking won't record anything until you
+  swap in your real ID (see above).

@@ -15,6 +15,25 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <!--
+      VISITOR & CLICK TRACKING (Google Analytics 4)
+      ------------------------------------------------
+      1. Create a free GA4 property at https://analytics.google.com
+      2. Copy your Measurement ID (looks like "G-XXXXXXXXXX")
+      3. Replace BOTH occurrences of G-XXXXXXXXXX below with it
+      Once live, "Reports > Realtime" shows current visitors, and
+      "Reports > Engagement > Events" shows every project_click,
+      certificate_view, and social_click — with which project/link
+      was clicked, broken out as an event parameter.
+    -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-XXXXXXXXXX");
+    </script>
   </head>
   <body>
     <div id="root"></div>
